@@ -106,6 +106,7 @@ function render(){
   if(tab==="drill") return renderDrillHome();
   if(tab==="progress") return renderProgress();
   if(tab==="mock") return renderMock();
+  if(tab==="sheet") return renderSheet();
 }
 window.go=function(t){tab=t;if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);};
 
@@ -150,6 +151,9 @@ function renderToday(){
   mk.querySelector("#mkmock").onclick=function(){startMock(120);};
   mk.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){startMock(parseInt(b.dataset.m,10));};});
   view.appendChild(mk);
+  var sh=el('<div class="card tight"><div class="row" style="align-items:center"><b>ورقة المعادلات</b><button class="btn" style="max-width:140px" id="sheetgo">افتح</button></div><div class="dim small">كل معادلة في صفحة واحدة، للمراجعة السريعة.</div></div>');
+  sh.querySelector("#sheetgo").onclick=function(){go("sheet");};
+  view.appendChild(sh);
   var tip=el('<div class="card tight"><div class="dim small">قاعدة اليوم: استرجاع مش قراءة. '+
     'جاوب قبل ما تبص على الحل، واللي تغلط فيه هيرجع لك تاني بعد شوية. '+
     'ضيف التطبيق للشاشة الرئيسية (Add to Home Screen) عشان يشتغل من غير نت.</div></div>');
@@ -331,6 +335,24 @@ function renderSummary(){
   window.scrollTo(0,0);
 }
 
+
+/* ---------- formula sheet ---------- */
+function renderSheet(){
+  view.innerHTML="";
+  view.appendChild(el('<div class="card tight"><h2>ورقة المعادلات</h2><div class="dim small">كل معادلة في المنهج في صفحة واحدة — للمراجعة السريعة قبل الامتحان. التفاصيل والأمثلة في تبويب «تعلّم».</div></div>'));
+  TOPICS.forEach(function(t){
+    var h='<div class="card"><h3 style="margin-top:0">'+esc(t.ar)+' <span class="dim small en">'+esc(t.en)+'</span></h3>';
+    (t.formulas||[]).forEach(function(f){
+      h+='<div style="padding:6px 0;border-bottom:1px dashed #1e2431"><div class="en" style="font-size:13px">'+esc(f.en)+'</div>'+
+         '<div class="small dim" style="unicode-bidi:plaintext">'+esc(f.ar)+'</div></div>';
+    });
+    h+='</div>';
+    view.appendChild(el(h));
+  });
+  var b=el('<button class="btn ghost">‹ رجوع</button>'); b.onclick=function(){go("today");}; view.appendChild(b);
+  window.scrollTo(0,0);
+}
+
 /* ---------- timed mock exam ---------- */
 var WEIGHTS={port:8,chart:9,sr:8,fib:7,ind:6,opt:10,fut:6,swap:4,theory:6};
 function mockIds(n){
@@ -507,7 +529,7 @@ function renderProgress(){
 
 /* ---------- boot ---------- */
 var h0=(location.hash||"").replace("#","");
-if(["today","learn","drill","progress"].indexOf(h0)>=0) tab=h0;
+if(["today","learn","drill","progress","mock","sheet"].indexOf(h0)>=0) tab=h0;
 render();
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
 document.addEventListener("visibilitychange",function(){ if(!document.hidden) tick(); });
