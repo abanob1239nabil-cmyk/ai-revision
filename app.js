@@ -9,8 +9,8 @@ var KEY="aiRev.v2";
 var MIN_PER_ITEM=1.25;
 
 /* ---------- store ---------- */
-var S={items:{},log:[],sessions:0};
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);S.items=o.items||{};S.log=o.log||[];S.sessions=o.sessions||0;}}catch(e){}}
+var S={items:{},log:[],sessions:0,mock:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);S.items=o.items||{};S.log=o.log||[];S.sessions=o.sessions||0;S.mock=o.mock||null;}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("مش قادر أحفظ التقدم على الجهاز");}}
 load();
 
@@ -105,6 +105,7 @@ function render(){
   if(tab==="learn") return renderLearn();
   if(tab==="drill") return renderDrillHome();
   if(tab==="progress") return renderProgress();
+  if(tab==="mock") return renderMock();
 }
 window.go=function(t){tab=t;if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);};
 
@@ -142,6 +143,13 @@ function renderToday(){
     pl.appendChild(row);
   });
   view.appendChild(list);
+  var mk=el('<div class="card" style="border-color:#2b3a55"><b>الامتحان التجريبي الكامل</b>'+
+    '<p class="dim small">٦٤ سؤال مختلط في ١٢٠ دقيقة، من غير مساعدة، ومصحح في الآخر مع حل كل غلطة. ده أقرب حاجة للورقة الحقيقية.</p>'+
+    '<button class="btn primary" id="mkmock">ابدأ ١٢٠ دقيقة</button>'+
+    '<div class="row" style="margin-top:8px"><button class="btn" data-m="60">٦٠ دقيقة</button><button class="btn" data-m="30">٣٠ دقيقة</button></div></div>');
+  mk.querySelector("#mkmock").onclick=function(){startMock(120);};
+  mk.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){startMock(parseInt(b.dataset.m,10));};});
+  view.appendChild(mk);
   var tip=el('<div class="card tight"><div class="dim small">قاعدة اليوم: استرجاع مش قراءة. '+
     'جاوب قبل ما تبص على الحل، واللي تغلط فيه هيرجع لك تاني بعد شوية. '+
     'ضيف التطبيق للشاشة الرئيسية (Add to Home Screen) عشان يشتغل من غير نت.</div></div>');
@@ -173,7 +181,7 @@ function renderTopic(tid){
   view.appendChild(head);
   if(t.gallery&&t.gallery.length){
     var gal='<div class="card"><h2>بطاقة الأشكال</h2><div class="dim small">الشكل هو اللي بيقول الاسم، والترند اللي قبله هو اللي بيقول الإشارة.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">';
-    t.gallery.forEach(function(g){ gal+='<div style="border:1px solid var(--line);border-radius:12px;padding:6px;background:#0f1420">'+g.svg+
+    t.gallery.forEach(function(g){ gal+='<div style="border:1px solid var(--line);border-radius:12px;padding:6px;background:#0f1420">'+(C.shapes[g.k]||'')+
       '<div class="small" style="text-align:center"><b class="en" style="display:block;font-size:11px">'+esc(g.en)+'</b>'+esc(g.ar)+'</div></div>'; });
     gal+='</div></div>';
     view.appendChild(el(gal));
@@ -212,9 +220,29 @@ function renderDrillHome(){
   var c2=el('<div class="card"><b>أسئلة جديدة</b><p class="dim small">'+news.length+' سؤال لسه ما شفته</p><button class="btn" '+(news.length?"":"disabled")+'>ابدأ ١٢ سؤال جديد</button></div>');
   c2.querySelector("button").onclick=function(){startSession(shuffle(news).slice(0,12),"new","أسئلة جديدة");};
   view.appendChild(c2);
-  var c3=el('<div class="card"><b>امتحان مصغر</b><p class="dim small">١٥ سؤال مختلط بدون مساعدة</p><button class="btn">ابدأ</button></div>');
-  c3.querySelector("button").onclick=function(){startSession(shuffle(ITEMS.slice()).slice(0,15).map(function(i){return i.id;}),"mock","امتحان مصغر");};
+  if(S.mock&&!S.mock.done){
+    var live=el('<div class="card" style="border-color:#4f8cff"><b>امتحان شغال</b><p class="dim small">'+
+      (Object.keys(S.mock.ans).length)+' من '+S.mock.ids.length+' سؤال متجاوب · باقي '+fmtLeft()+'</p>'+
+      '<button class="btn primary">كمّل الامتحان</button></div>');
+    live.querySelector("button").onclick=function(){go("mock");};
+    view.appendChild(live);
+  }
+  var c3=el('<div class="card"><b>امتحان تجريبي كامل</b>'+
+    '<p class="dim small">بنفس شكل الورقة: أسئلة مختلطة من كل المواضيع، من غير مساعدة، ومصحح في الآخر مع الحل. '+
+    'الورقة الحقيقية ساعتين — ابدأ بالساعتين، ولو الوقت ضيق خد نسخة أقصر.</p>'+
+    '<div class="grid2" style="margin-top:8px">'+
+    '<button class="btn primary" data-m="120">١٢٠ دقيقة · 64 سؤال</button>'+
+    '<button class="btn" data-m="60">٦٠ دقيقة · 32 سؤال</button>'+
+    '<button class="btn" data-m="30">٣٠ دقيقة · 16 سؤال</button>'+
+    '<button class="btn" data-m="15">١٥ دقيقة · 8 أسئلة</button>'+
+    '</div></div>');
+  c3.querySelectorAll("[data-m]").forEach(function(b){
+    b.onclick=function(){startMock(parseInt(b.dataset.m,10));};
+  });
   view.appendChild(c3);
+  var c4=el('<div class="card"><b>امتحان مصغر سريع</b><p class="dim small">١٥ سؤال مختلط، بمساعدة بعد كل سؤال</p><button class="btn">ابدأ</button></div>');
+  c4.querySelector("button").onclick=function(){startSession(shuffle(ITEMS.slice()).slice(0,15).map(function(i){return i.id;}),"mock","امتحان مصغر");};
+  view.appendChild(c4);
 }
 
 var SES=null;
@@ -235,7 +263,7 @@ function renderQuestion(){
     '<div class="bar"><i style="width:'+pct+'%"></i></div></div>'));
   var card=el('<div class="card"><div class="small dim" style="margin-bottom:6px">'+
     '<span class="tag">'+esc((T[it.t]||{}).ar||"")+'</span> <span class="dim">'+esc(it.src||"")+'</span></div>'+
-    '<div class="qtext">'+esc(it.q)+'</div>'+(it.img||'')+'<div id="opts" style="margin-top:10px"></div><div id="fb"></div></div>');
+    '<div class="qtext">'+esc(it.q)+'</div>'+(it.imgKey&&C.shapes[it.imgKey]?C.shapes[it.imgKey]:(it.img||''))+'<div id="opts" style="margin-top:10px"></div><div id="fb"></div></div>');
   var opts=card.querySelector("#opts");
   it.opts.forEach(function(o,ix){
     var b=document.createElement("button"); b.className="opt";
@@ -303,6 +331,142 @@ function renderSummary(){
   window.scrollTo(0,0);
 }
 
+/* ---------- timed mock exam ---------- */
+var WEIGHTS={port:8,chart:9,sr:8,fib:7,ind:6,opt:10,fut:6,swap:4,theory:6};
+function mockIds(n){
+  var total=0; Object.keys(WEIGHTS).forEach(function(k){total+=WEIGHTS[k];});
+  var out=[];
+  Object.keys(WEIGHTS).forEach(function(k){
+    var want=Math.max(1,Math.round(WEIGHTS[k]/total*n));
+    var pool=topicItems(k); shuffle(pool);
+    out=out.concat(pool.slice(0,want).map(function(i){return i.id;}));
+  });
+  shuffle(out);
+  return out.slice(0,n);
+}
+function startMock(minutes){
+  var n={120:64,60:32,30:16,15:8}[minutes]||64;
+  S.mock={ids:mockIds(n),ans:{},start:Date.now(),dur:minutes,done:false,idx:0};
+  save(); go("mock");
+}
+function mockLeft(){ if(!S.mock) return 0; return Math.max(0,S.mock.start+S.mock.dur*60000-Date.now()); }
+function fmtLeft(){ var ms=mockLeft(),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+var mockTimer=null;
+function renderMock(){
+  if(!S.mock){ go("drill"); return; }
+  if(S.mock.done) return renderMockResult(false);
+  if(mockLeft()<=0) return submitMock(true);
+  var m=S.mock, it=BY[m.ids[m.idx]];
+  var answered=Object.keys(m.ans).length;
+  view.innerHTML="";
+  view.appendChild(el('<div class="card tight"><div class="row" style="align-items:center">'+
+    '<span class="tag" style="font-size:13px" id="clock">'+fmtLeft()+'</span>'+
+    '<span class="dim small" style="text-align:left">سؤال '+(m.idx+1)+' من '+m.ids.length+' · متجاوب '+answered+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.round(answered/m.ids.length*100)+'%"></i></div></div>'));
+  var card=el('<div class="card"><div class="small dim" style="margin-bottom:6px"><span class="tag">'+esc((T[it.t]||{}).ar||"")+'</span></div>'+
+    '<div class="qtext">'+esc(it.q)+'</div>'+(it.imgKey&&C.shapes[it.imgKey]?C.shapes[it.imgKey]:'')+
+    '<div id="opts" style="margin-top:10px"></div></div>');
+  var opts=card.querySelector("#opts");
+  it.opts.forEach(function(o,ix){
+    var b=document.createElement("button"); b.className="opt"+(m.ans[it.id]===ix?" sel":"");
+    var lab=/^[-−0-9]/.test(o)?('<span class="num">'+esc(o)+'</span>'):esc(o);
+    b.innerHTML='<span class="k">'+"أبجد"[ix]+'</span>'+lab;
+    b.onclick=function(){ m.ans[it.id]=ix; save(); renderMock(); };
+    opts.appendChild(b);
+  });
+  view.appendChild(card);
+  var nav=el('<div class="row"><button class="btn" id="prev">‹ السابق</button>'+
+    '<button class="btn primary" id="next">التالي ›</button></div>');
+  nav.querySelector("#prev").onclick=function(){ if(m.idx>0){m.idx--;renderMock();} };
+  nav.querySelector("#next").onclick=function(){ if(m.idx<m.ids.length-1){m.idx++;renderMock();} else submitMock(false); };
+  view.appendChild(nav);
+  var jump=el('<div class="card tight"><div class="small dim" style="margin-bottom:6px">روح لسؤال</div><div id="jg" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>');
+  var jg=jump.querySelector("#jg");
+  m.ids.forEach(function(id,ix){
+    var b=document.createElement("button");
+    b.className="chip"+(m.ans[id]!==undefined?" on":"");
+    b.style.minWidth="34px"; b.textContent=ix+1;
+    if(ix===m.idx) b.style.borderColor="#4f8cff";
+    b.onclick=function(){m.idx=ix;renderMock();};
+    jg.appendChild(b);
+  });
+  view.appendChild(jump);
+  var sub=el('<button class="btn ghost" style="margin-top:6px">تسليم الامتحان</button>');
+  sub.onclick=function(){ if(confirm("تسلّم؟ الأسئلة اللي ما جاوبتهاش هتتحسب غلط.")) submitMock(false); };
+  view.appendChild(sub);
+  if(!mockTimer){ mockTimer=setInterval(function(){
+      if(!S.mock||S.mock.done){clearInterval(mockTimer);mockTimer=null;return;}
+      var c=document.getElementById("clock"); if(c) c.textContent=fmtLeft();
+      if(mockLeft()<=0){clearInterval(mockTimer);mockTimer=null;submitMock(true);}
+    },1000); }
+  window.scrollTo(0,0);
+}
+function submitMock(timeUp){
+  var m=S.mock; if(!m||m.done) return;
+  if(mockTimer){clearInterval(mockTimer);mockTimer=null;}
+  var ok=0,wrong=[],blank=0;
+  m.ids.forEach(function(id){
+    var it=BY[id], a=m.ans[id];
+    if(a===undefined){blank++;rate(id,false,0);return;}
+    if(a===it.a){ok++;rate(id,true,2);}
+    else {wrong.push(id);rate(id,false,0);
+      S.log.unshift({id:id,q:it.q,why:it.why,ts:Date.now(),t:it.t});}
+  });
+  S.log=S.log.slice(0,80);
+  m.done=true; m.res={ok:ok,wrong:wrong,blank:blank,used:Math.round((Date.now()-m.start)/60000)};
+  save(); renderMockResult(timeUp);
+}
+function renderMockResult(timeUp){
+  var m=S.mock, r=m.res, n=m.ids.length, pct=Math.round(r.ok/n*100);
+  view.innerHTML="";
+  view.appendChild(el('<div class="card">'+
+    (timeUp?'<div class="warnbox" style="margin-bottom:8px">الوقت خلص — الامتحان اتسلم تلقائيًا.</div>':'')+
+    '<h2>نتيجة الامتحان</h2><div class="big"><span class="mono">'+r.ok+'</span> من <span class="mono">'+n+'</span></div>'+
+    '<p class="dim small">'+pct+'% · '+r.used+' دقيقة من '+m.dur+(r.blank?' · '+r.blank+' سؤال فاضي':'')+' · '+r.wrong.length+' غلط</p>'+
+    '<div class="bar '+(pct>=60?"ok":"")+'"><i style="width:'+pct+'%"></i></div></div>'));
+  var byT={};
+  m.ids.forEach(function(id){var it=BY[id]; byT[it.t]=byT[it.t]||{n:0,ok:0};
+    byT[it.t].n++; if(m.ans[id]===it.a) byT[it.t].ok++;});
+  var rows=Object.keys(byT).map(function(k){var x=byT[k];return {k:k,p:Math.round(x.ok/x.n*100),ok:x.ok,n:x.n};})
+    .sort(function(a,b){return a.p-b.p;});
+  var W={port:8,chart:9,sr:8,fib:7,ind:6,opt:10,fut:6,swap:4,theory:6};
+  var tw=0,sum=0; Object.keys(W).forEach(function(k){var stt=topicStat(k); tw+=W[k]; sum+=W[k]*(stt.n?stt.known/stt.n:0);});
+  var ready=tw?Math.round(sum/tw*100):0;
+  view.appendChild(el('<div class="card"><h2>تقدير الجاهزية</h2><div class="big"><span class="mono">'+ready+'%</span></div>'+
+    '<div class="bar '+(ready>=60?"ok":"")+'"><i style="width:'+ready+'%"></i></div>'+
+    '<p class="small dim">محسوب بوزن كل موضوع في الورقة (الأوبشن والشارتات والـ S/R أثقل من السواب). رقم تقديري — نتيجة الامتحان التجريبي أدق منه.</p></div>'));
+  var card=el('<div class="card"><h2>موضوع ورا موضوع</h2><div id="l"></div></div>');
+  rows.forEach(function(r){
+    card.querySelector("#l").appendChild(el('<div style="margin:8px 0"><div class="row" style="justify-content:space-between">'+
+      '<b>'+esc((T[r.k]||{}).ar||r.k)+'</b><span class="dim small num">'+r.ok+'/'+r.n+' · '+r.p+'%</span></div>'+
+      '<div class="bar '+(r.p>=60?"ok":"")+'"><i style="width:'+r.p+'%"></i></div></div>'));
+  });
+  view.appendChild(card);
+  if(r.wrong.length){
+    var w=el('<div class="card"><h2>الأخطاء والحل</h2><div id="w"></div></div>');
+    r.wrong.forEach(function(id){
+      var it=BY[id];
+      var steps=(it.steps||[]).map(function(s){return '<li><span class="lab">'+esc(s[0])+'</span><span class="mono">'+esc(s[1])+(s[2]?(' = '+esc(s[2])):'')+'</span></li>';}).join("");
+      w.querySelector("#w").appendChild(el('<div style="padding:10px 0;border-bottom:1px dashed #1e2431">'+
+        '<div class="small" style="font-weight:700">'+esc(it.q)+'</div>'+
+        '<div class="small" style="margin-top:4px">الإجابة الصح: <span class="num">'+esc(it.opts[it.a])+'</span>'+
+        (m.ans[id]!==undefined?' · إجابتك: <span class="num">'+esc(it.opts[m.ans[id]])+'</span>':' · سيبتها فاضية')+'</div>'+
+        (it.why?'<div class="small dim" style="margin-top:4px">'+esc(it.why)+'</div>':'')+
+        (steps?'<ul class="steps">'+steps+'</ul>':'')+'</div>'));
+    });
+    view.appendChild(w);
+  }
+  var b1=el('<button class="btn primary">راجع الأخطاء دلوقتي ('+r.wrong.length+')</button>');
+  b1.onclick=function(){ var ids=r.wrong.slice(); S.mock=null; save(); startSession(ids,"review","أخطاء الامتحان"); };
+  if(!r.wrong.length) b1.classList.add("hide");
+  view.appendChild(b1);
+  var b2=el('<button class="btn ghost" style="margin-top:8px">خلصت — رجّعني لليوم</button>');
+  b2.onclick=function(){ S.mock=null; save(); go("today"); };
+  view.appendChild(b2);
+  window.scrollTo(0,0);
+}
+
 /* ---------- progress ---------- */
 function renderProgress(){
   var total=ITEMS.length,seen=0,known=0;
@@ -315,6 +479,12 @@ function renderProgress(){
     'الرقم ده بيقل لو نسيت ورجع غلط.</p></div>'));
   var rows=TOPICS.map(function(t){var s=topicStat(t.id);return {t:t,s:s};})
     .sort(function(a,b){return b.s.mastery-a.s.mastery;});
+  var W={port:8,chart:9,sr:8,fib:7,ind:6,opt:10,fut:6,swap:4,theory:6};
+  var tw=0,sum=0; Object.keys(W).forEach(function(k){var stt=topicStat(k); tw+=W[k]; sum+=W[k]*(stt.n?stt.known/stt.n:0);});
+  var ready=tw?Math.round(sum/tw*100):0;
+  view.appendChild(el('<div class="card"><h2>تقدير الجاهزية</h2><div class="big"><span class="mono">'+ready+'%</span></div>'+
+    '<div class="bar '+(ready>=60?"ok":"")+'"><i style="width:'+ready+'%"></i></div>'+
+    '<p class="small dim">محسوب بوزن كل موضوع في الورقة (الأوبشن والشارتات والـ S/R أثقل من السواب). رقم تقديري — نتيجة الامتحان التجريبي أدق منه.</p></div>'));
   var card=el('<div class="card"><h2>موضوع ورا موضوع</h2><div id="l"></div></div>');
   rows.forEach(function(r){
     card.querySelector("#l").appendChild(el('<div style="margin:10px 0">'+
