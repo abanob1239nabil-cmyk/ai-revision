@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="robots" content="noindex,nofollow">
+<title>Advanced Investment — مراجعة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b0d12;--card:#141821;--card2:#1b2130;--line:#232936;--ink:#e9edf5;--dim:#97a1b3;
+--acc:#4f8cff;--ok:#2fbf71;--bad:#e5534b;--warn:#f0b429;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",sans-serif}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 20px}
+.en{direction:ltr;text-align:left;font-weight:700;letter-spacing:.1px}
+.mono{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.formula li{list-style:none;margin:8px 0;padding:8px;border-radius:10px;background:#101521}
+.formula li .sym{font-size:13px;color:#cfe0ff;font-weight:700}
+.formula li .desc{color:var(--dim);font-size:13px;unicode-bidi:plaintext;text-align:right}
+.rule{padding:8px 0;border-bottom:1px dashed #1e2431}
+.rule:last-child{border:0}
+.rule .e{font-size:13px;color:#cfe0ff;font-weight:700;margin-bottom:2px}
+.rule .a{font-size:14px;unicode-bidi:plaintext;text-align:right}
+.qtext{font-size:17px;font-weight:700;line-height:1.55;unicode-bidi:plaintext;text-align:right}
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,13,18,.94);backdrop-filter:blur(8px);
+border-bottom:1px solid var(--line);padding:10px 14px}
+.top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.top h1{font-size:15px;margin:0;font-weight:700;flex:1}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.hot{color:#ffd9d6;border-color:#5b2a26;background:#2a1614}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.card.tight{padding:12px}
+h2{font-size:17px;margin:2px 0 8px}
+h3{font-size:15px;margin:14px 0 6px;color:#cfd7e6}
+p{margin:6px 0}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.big{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.btn{display:block;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+background:var(--card2);color:var(--ink);font:inherit;font-weight:700;text-align:center;cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;
+background:rgba(15,18,26,.98);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:6px 2px;cursor:pointer}
+nav.tabs button b{display:block;font-size:18px;line-height:1.2;font-weight:400}
+nav.tabs button.on{color:var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+background:var(--card);color:var(--dim);cursor:pointer}
+.chip.on{color:#fff;border-color:var(--acc);background:#16233c}
+.opt{display:block;width:100%;unicode-bidi:plaintext;text-align:right;padding:12px;margin:8px 0;border-radius:12px;
+border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt .k{display:inline-block;min-width:22px;color:var(--dim);font-weight:700;margin-inline-end:8px}
+.opt.ok{border-color:var(--ok);background:#12291d}
+.opt.bad{border-color:var(--bad);background:#2a1614}
+.opt.sel{border-color:var(--acc)}
+.fb{margin-top:10px;border-radius:12px;padding:12px;border:1px dashed var(--line);background:#101521}
+.fb.ok{border-color:#1f5c3a}
+.fb.bad{border-color:#5b2a26}
+.steps{margin:8px 0 0;padding:0;list-style:none}
+.steps li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #1e2431;font-size:14px}
+.steps li:last-child{border:0}
+.steps .lab{color:var(--dim)}
+.bar{height:8px;border-radius:999px;background:#1b2130;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.ok i{background:var(--ok)}
+.topic{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);
+background:var(--card);margin:8px 0;cursor:pointer}
+.topic .ic{width:38px;height:38px;border-radius:11px;background:#16233c;display:grid;place-items:center;font-size:18px}
+.topic .t{flex:1;min-width:0}
+.topic .t b{display:block;font-size:15px}
+.topic .t span{font-size:12px;color:var(--dim)}
+.formula{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.formula .en{background:#0f1420;border:1px solid #1d2534;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+.formula ul{margin:6px 0 0;padding-inline-start:18px;color:var(--dim);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:right;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#16233c;color:#a9c2f0;white-space:nowrap}
+.tag.bad{background:#2a1614;color:#f0a9a3}
+.tag.ok{background:#12291d;color:#8fe0b0}
+.center{text-align:center}
+.hide{display:none!important}
+.warnbox{border:1px solid #5b4a15;background:#241f10;color:#ffe9a8;border-radius:12px;padding:10px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#1b2130;border:1px solid var(--line);
+padding:8px 14px;border-radius:999px;font-size:13px;z-index:40;opacity:0;transition:.2s}
+.toast.on{opacity:1}
+.kbd{border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+  <h1 id="title">Advanced Investment</h1>
+  <span class="pill" id="countdown">—</span>
+</div></header>
+<main class="wrap" id="view"></main>
+<nav class="tabs">
+  <button data-tab="today" class="on"><b>◎</b>اليوم</button>
+  <button data-tab="learn"><b>≡</b>تعلّم</button>
+  <button data-tab="drill"><b>✎</b>درّب</button>
+  <button data-tab="progress"><b>↗</b>تقدّمي</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
