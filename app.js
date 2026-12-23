@@ -43,7 +43,7 @@ function topicStat(tid){var a=topicItems(tid),seen=0,known=0;
 
 /* ---------- plan ---------- */
 function buildPlan(now){
-  var plan=[];
+  var plan=[]; var hLeft=hoursLeft(now);
   var due=ITEMS.filter(function(i){return isDue(i.id,now);}).map(function(i){return i.id;});
   if(due.length) plan.push({k:"review",n:due.length,ids:due.slice(0,30),
     title:"استرجاع مستحق",desc:due.length+" سؤال مستحق من اللي درسته",min:Math.round(Math.min(due.length,30)*MIN_PER_ITEM)});
@@ -54,11 +54,19 @@ function buildPlan(now){
       return A.mastery-B.mastery;});
   var weak=ranked[0];
   if(weak){
-    var pool=topicItems(weak.t.id).filter(function(i){return !st(i.id);});
-    if(!pool.length) pool=topicItems(weak.t.id).filter(function(i){return !isKnown(i.id);});
-    plan.push({k:"topic",tid:weak.t.id,ids:pool.slice(0,10).map(function(i){return i.id;}),
-      title:"تعلّم: "+weak.t.ar,desc:weak.s.seen===0?"موضوع لسه ما بدأته":("إتقانك فيه "+weak.s.mastery+"% — أضعف موضوع عندك"),
-      min:Math.round(10*MIN_PER_ITEM)});
+    var pool, title, desc;
+    if(hLeft<7){ /* time is short: fix weak spots only, no new material */
+      pool=topicItems(weak.t.id).filter(function(i){return st(i.id)&&!isKnown(i.id);});
+      if(!pool.length) pool=topicItems(weak.t.id).filter(function(i){return !st(i.id);});
+      title="إصلاح أضعف موضوع: "+weak.t.ar; desc="وقت قصير — أسئلة غلطت فيها أو مش ثابتة";
+    } else {
+      pool=topicItems(weak.t.id).filter(function(i){return !st(i.id);});
+      if(!pool.length) pool=topicItems(weak.t.id).filter(function(i){return !isKnown(i.id);});
+      title="تعلّم: "+weak.t.ar; desc=weak.s.seen===0?"موضوع لسه ما بدأته":("إتقانك فيه "+weak.s.mastery+"% — أضعف موضوع عندك");
+    }
+    var lim=hLeft<7?6:10;
+    if(pool.length) plan.push({k:"topic",tid:weak.t.id,ids:pool.slice(0,lim).map(function(i){return i.id;}),
+      title:title,desc:desc,min:Math.round(lim*MIN_PER_ITEM)});
   }
   /* interleaved mixed drill */
   var mix=ITEMS.filter(function(i){return st(i.id)&&!isDue(i.id,now);}).slice(0,400);
@@ -113,7 +121,7 @@ function renderToday(){
   view.appendChild(el(
     '<div class="card">'+
     '<div class="dim small">Advanced Investment — الامتحان الخميس ٢٤ ديسمبر ١٢:٠٠</div>'+
-    '<div class="big">'+ (due? ("<span class=\'mono\' style=\'font-size:26px\'>"+due+"</span> سؤال مستحق") : ("<span class=\'mono\' style=\'font-size:26px\'>"+known+" / "+total+"</span> بتعرفهم")) +'</div>'+
+    '<div class="big">'+ (due? ("<span class=\'mono\' style=\'font-size:26px\'>"+due+"</span> سؤال مستحق") : ("<span class=\'mono\' style=\'font-size:26px\'>"+known+"</span> من <span class=\'mono\' style=\'font-size:26px\'>"+total+"</span> بتعرفهم")) +'</div>'+
     '<div class="bar '+(pct>60?"ok":"")+'"><i style="width:'+pct+'%"></i></div>'+
     '<div class="small dim">بتعرف '+known+' من '+total+' سؤال ('+pct+'%) · شفت '+seen+' · '+
       (h>1?("متبقي "+Math.round(h)+" ساعة، منها حوالي "+Math.round(studyHours)+" للدراسة"):"الامتحان قرب جدًا")+'</div>'+
