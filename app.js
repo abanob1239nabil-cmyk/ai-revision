@@ -171,6 +171,13 @@ function renderTopic(tid){
     '<button class="btn primary" id="d">درّب على الموضوع · '+s.n+' سؤال</button></div>');
   head.querySelector("#d").onclick=function(){startSession(shuffle(topicItems(tid).slice()).map(function(i){return i.id;}),"topic",t.ar);};
   view.appendChild(head);
+  if(t.gallery&&t.gallery.length){
+    var gal='<div class="card"><h2>بطاقة الأشكال</h2><div class="dim small">الشكل هو اللي بيقول الاسم، والترند اللي قبله هو اللي بيقول الإشارة.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">';
+    t.gallery.forEach(function(g){ gal+='<div style="border:1px solid var(--line);border-radius:12px;padding:6px;background:#0f1420">'+g.svg+
+      '<div class="small" style="text-align:center"><b class="en" style="display:block;font-size:11px">'+esc(g.en)+'</b>'+esc(g.ar)+'</div></div>'; });
+    gal+='</div></div>';
+    view.appendChild(el(gal));
+  }
   view.appendChild(el('<div class="card"><h2>المعادلات</h2><div id="fs"></div></div>'));
   var fs=view.querySelector("#fs");
   (t.formulas||[]).forEach(function(f){
@@ -228,7 +235,7 @@ function renderQuestion(){
     '<div class="bar"><i style="width:'+pct+'%"></i></div></div>'));
   var card=el('<div class="card"><div class="small dim" style="margin-bottom:6px">'+
     '<span class="tag">'+esc((T[it.t]||{}).ar||"")+'</span> <span class="dim">'+esc(it.src||"")+'</span></div>'+
-    '<div class="qtext">'+esc(it.q)+'</div><div id="opts" style="margin-top:10px"></div><div id="fb"></div></div>');
+    '<div class="qtext">'+esc(it.q)+'</div>'+(it.img||'')+'<div id="opts" style="margin-top:10px"></div><div id="fb"></div></div>');
   var opts=card.querySelector("#opts");
   it.opts.forEach(function(o,ix){
     var b=document.createElement("button"); b.className="opt";
