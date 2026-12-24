@@ -48,23 +48,27 @@ function buildPlan(now){
   if(due.length) plan.push({k:"review",n:due.length,ids:due.slice(0,30),
     title:"استرجاع مستحق",desc:due.length+" سؤال مستحق من اللي درسته",min:Math.round(Math.min(due.length,30)*MIN_PER_ITEM)});
   /* weakest topic with unseen items, else weakest by mastery */
-  var ranked=TOPICS.map(function(t){return {t:t,s:topicStat(t.id)};})
-    .sort(function(a,b){var A=a.s,B=b.s;
-      if((A.seen===0)!==(B.seen===0)) return A.seen===0?-1:1;
-      return A.mastery-B.mastery;});
+  var seenTotal=0; ITEMS.forEach(function(i){if(st(i.id))seenTotal++;});
+  var W={port:8,chart:9,sr:8,fib:7,ind:6,opt:10,fut:6,swap:4,theory:6};
+  var ranked=TOPICS.map(function(t){return {t:t,s:topicStat(t.id),w:W[t.id]||4};})
+    .sort(function(a,b){
+      var ra=a.w*(1-a.s.mastery/100), rb=b.w*(1-b.s.mastery/100);
+      if(Math.abs(ra-rb)>0.001) return rb-ra;      /* heaviest unfinished topic first */
+      return a.s.mastery-b.s.mastery;});
   var weak=ranked[0];
+  var repair=(hLeft<7 && seenTotal>=80);
   if(weak){
     var pool, title, desc;
-    if(hLeft<7){ /* time is short: fix weak spots only, no new material */
+    if(repair){ /* time is short and he has covered ground: fix weak spots only */
       pool=topicItems(weak.t.id).filter(function(i){return st(i.id)&&!isKnown(i.id);});
       if(!pool.length) pool=topicItems(weak.t.id).filter(function(i){return !st(i.id);});
-      title="إصلاح أضعف موضوع: "+weak.t.ar; desc="وقت قصير — أسئلة غلطت فيها أو مش ثابتة";
+      title="إصلاح: "+weak.t.ar; desc="وقت قصير — أسئلة غلطت فيها أو مش ثابتة";
     } else {
       pool=topicItems(weak.t.id).filter(function(i){return !st(i.id);});
       if(!pool.length) pool=topicItems(weak.t.id).filter(function(i){return !isKnown(i.id);});
       title="تعلّم: "+weak.t.ar; desc=weak.s.seen===0?"موضوع لسه ما بدأته":("إتقانك فيه "+weak.s.mastery+"% — أضعف موضوع عندك");
     }
-    var lim=hLeft<7?6:10;
+    var lim=repair?6:10;
     if(pool.length) plan.push({k:"topic",tid:weak.t.id,ids:pool.slice(0,lim).map(function(i){return i.id;}),
       title:title,desc:desc,min:Math.round(lim*MIN_PER_ITEM)});
   }
@@ -117,7 +121,7 @@ function renderToday(){
   ITEMS.forEach(function(i){if(st(i.id)){seen++;if(isKnown(i.id))known++;}});
   var due=ITEMS.filter(function(i){return isDue(i.id,now);}).length;
   var plan=buildPlan(now);
-  var studyHours=Math.max(0,Math.min(h-8,14)); /* assume sleep, cap */
+  var studyHours=Math.max(0,Math.round(h>8?Math.min(h-8,14):Math.max(0,h-1))); /* leave an hour to get ready when it is tight */
   var pct=Math.round(known/total*100);
   view.innerHTML="";
   view.appendChild(el(
